@@ -1,35 +1,32 @@
 package org.antivnc;
 
 import com.sun.jna.Pointer;
-import com.sun.jna.platform.win32.User32;
-import com.sun.jna.platform.win32.WinDef;
-import com.sun.jna.platform.win32.WinUser;
-import javafx.application.Platform;
-import javafx.fxml.FXML;
+import com.sun.jna.platform.win32.*;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.fxml.*;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.media.MediaPlayer;
 import javafx.stage.*;
 import javafx.scene.media.Media;
-import java.awt.*;
-import java.awt.event.KeyEvent;
+import javafx.util.Duration;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.util.*;
 
+
 public class Controller {
-    private Timer timer;
-    private static User32 user32 = User32.INSTANCE;
+    private Timeline timeline;
+    private static final User32 user32 = User32.INSTANCE;
 
     @FXML
     private ListView<String> listConnection;
@@ -72,8 +69,6 @@ public class Controller {
         } catch (NullPointerException e) {
             e.fillInStackTrace();
         }
-
-
     }
 
 
@@ -119,23 +114,25 @@ public class Controller {
 
     private void changeTitleButton() {
         if (Objects.equals(startStopButt.getText(), "Start")) {
-            timer = new Timer();
-            timer.scheduleAtFixedRate(new TimerTask() {
-                @Override
-                public void run() {
-                    Platform.runLater(() -> {
-                        refresh();
-                    });
-                }
-            }, 0, 1000L);
+            timer();
             startStopButt.setText("Stop");
             startStopButt.setStyle("-fx-base: #ff0000;");
         } else if (Objects.equals(startStopButt.getText(), "Stop")) {
-            timer.cancel();
+            timeline.stop();
             startStopButt.setText("Start");
             startStopButt.setStyle("-fx-base: #00FF00;");
             delete();
         }
+    }
+
+    private void timer() {
+        timeline = new Timeline(
+                new KeyFrame(Duration.seconds(1), event -> {
+                    refresh();
+                })
+        );
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
     }
 
     private void addListConnection(String s) {
@@ -143,7 +140,7 @@ public class Controller {
             listConnection.getItems().add(s);
             playSound();
             sosWindow(new Stage());
-            minimazeWindow();
+            minimizeWindow();
         }
     }
 
@@ -152,56 +149,61 @@ public class Controller {
         closeWindow();
     }
 
-//    private MediaPlayer mediaPlayer;
-
     private void playSound() {
-        try {
-            URL musicFile = getClass().getResource("/media/ringtone.mp3");
-
-
-            Media media = new Media(musicFile.toExternalForm());
-            MediaPlayer mediaPlayer = new MediaPlayer(media);
-            mediaPlayer.play();
-        } catch (NullPointerException m) {
-            m.fillInStackTrace();
+        if (TransferData.getInstance().isSelSound()) {
+            try {
+                URL musicFile = getClass().getResource("/media/ringtone.mp3");
+                Media media = new Media(musicFile.toExternalForm());
+                MediaPlayer mediaPlayer = new MediaPlayer(media);
+                mediaPlayer.play();
+            } catch (NullPointerException m) {
+                m.fillInStackTrace();
+            }
         }
     }
 
     private Stage stageSOSwindow;
 
     private void sosWindow(Stage stage) {
-        Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
-        StackPane root = new StackPane();
-        root.setStyle("-fx-background-color: #FF0000;");
-        Scene scene = new Scene(root, 27, 25);
-        stage.initStyle(StageStyle.UTILITY);
-        stage.setX(screenBounds.getWidth() - 40);
-        stage.setY(screenBounds.getHeight() / 2);
-        stage.setScene(scene);
-        stage.setTitle("SOS");
-        stage.setResizable(false);
-        stageSOSwindow = stage;
-        stage.show();
+        if (TransferData.getInstance().isSelRedWindow()) {
+            Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
+            StackPane root = new StackPane();
+            root.setStyle("-fx-background-color: #FF0000;");
+            Scene scene = new Scene(root, 27, 25);
+            stage.initStyle(StageStyle.UTILITY);
+            stage.setX(screenBounds.getWidth() - 40);
+            stage.setY(screenBounds.getHeight() / 2);
+            stage.setScene(scene);
+            stage.setTitle("SOS");
+            stage.setResizable(false);
+            stageSOSwindow = stage;
+            stage.show();
+        }
     }
 
-    private void minimazeWindow() {
-        if (TransferData.getInstance().getSelector() == 1) {
-            try {
-                Robot robot = new Robot();
-                robot.keyPress(KeyEvent.VK_WINDOWS);
-                robot.keyPress(KeyEvent.VK_D);
-                robot.keyRelease(KeyEvent.VK_D);
-                robot.keyRelease(KeyEvent.VK_WINDOWS);
-            } catch (AWTException e) {
-                System.out.println(e);
-            }
-        } else if (TransferData.getInstance().getSelector() == 2) {
-            LinkedList<String> list = TransferData.getInstance().getListWindowToMin();
-            if (!list.isEmpty()) {
-                for (String i : list) {
-                    WinDef.HWND hwnd = new WinDef.HWND(new Pointer(Long.decode(i.substring(7))));
-                    user32.ShowWindow(hwnd, WinUser.SW_MINIMIZE);
-                }
+    private void minimizeWindow() {
+        if (TransferData.getInstance().getMinimizeWin() == 1) {
+            minimizeOneWindow();
+        } else if (TransferData.getInstance().getMinimizeWin() == 2) {
+            minimizeAllWindow();
+        }
+    }
+
+    private void minimizeAllWindow() {
+        try {
+            String cmd = "powershell -command \"(New-Object -ComObject Shell.Application).MinimizeAll()\"";
+            Runtime.getRuntime().exec(cmd);
+        } catch (Exception e) {
+            e.fillInStackTrace();
+        }
+    }
+
+    private void minimizeOneWindow() {
+        LinkedList<String> list = TransferData.getInstance().getListWindowToMin();
+        if (!list.isEmpty()) {
+            for (String i : list) {
+                WinDef.HWND hwnd = new WinDef.HWND(new Pointer(Long.decode(i.substring(7))));
+                user32.ShowWindow(hwnd, WinUser.SW_MINIMIZE);
             }
         }
     }
@@ -213,11 +215,12 @@ public class Controller {
     }
 
     @FXML
-    private void exclamationClck() throws IOException {
+    private void aboutClick() throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("Feedback.fxml"));
         Parent root = loader.load();
         Stage stage = new Stage();
         stage.setScene(new Scene(root));
+        stage.setResizable(false);
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.showAndWait();
     }

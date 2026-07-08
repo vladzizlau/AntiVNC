@@ -9,11 +9,16 @@ import javafx.stage.Stage;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
-import java.io.File;
 import java.io.IOException;
 import java.util.Objects;
 
 public class MainFormFX extends Application {
+
+    @Override
+    public void stop() {
+        Platform.exit();
+        System.exit(0);
+    }
 
     @Override
     public void start(Stage stage) {
@@ -26,13 +31,13 @@ public class MainFormFX extends Application {
             e.fillInStackTrace();
         }
 
-
+        Platform.setImplicitExit(true);
         stage.setResizable(false);
         stage.setTitle("AntiVNC");
         tray(stage);
 
         stage.setOnCloseRequest(windowEvent -> {
-            System.exit(0);
+            stop();
         });
         stage.show();
     }
@@ -96,10 +101,5 @@ public class MainFormFX extends Application {
 
         trayIcon.setPopupMenu(menu);
         return trayIcon;
-    }
-
-
-    public static void main(String[] args) {
-        launch();
     }
 }

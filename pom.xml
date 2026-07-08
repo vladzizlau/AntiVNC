@@ -6,7 +6,7 @@
 
     <groupId>org.antivnc</groupId>
     <artifactId>AntiVNC</artifactId>
-    <version>2.0</version>
+    <version>1</version>
     <name>AntiVNC</name>
 
     <properties>
@@ -69,12 +69,32 @@
                             <goal>shade</goal>  <!-- цель — создать fat jar -->
                         </goals>
                         <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
                             <transformers>
                                 <!-- Обязательно, чтобы правильно указать главный класс -->
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>org.antivnc.MainFormFX</mainClass>  <!-- Твой главный класс -->
+                                    <mainClass>org.antivnc.Launcher</mainClass>  <!-- Твой главный класс для запуска -->
                                 </transformer>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                             </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+
+                                        <!-- Можно исключить -->
+                                        <exclude>META-INF/substrate/**</exclude>
+                                        <exclude>META-INF/LICENSE*</exclude>
+                                        <exclude>META-INF/AL2.0</exclude>
+                                        <exclude>META-INF/LGPL2.1</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
                         </configuration>
                     </execution>
                 </executions>

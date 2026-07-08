@@ -11,6 +11,6 @@
       <ListView fx:id="listConnection" layoutX="16.0" layoutY="33.0" prefHeight="58.0" prefWidth="274.0" />
       <Button fx:id="startStopButt" layoutX="98.0" layoutY="91.0" mnemonicParsing="false" onAction="#onPress" prefHeight="26.0" prefWidth="109.0" style="-fx-background-color: #00FF00;" text="Start" />
       <Button fx:id="buttSetting" layoutX="257.5" layoutY="92.0" mnemonicParsing="false" onAction="#onOpenSetting" prefHeight="17.0" prefWidth="20" />
-      <Button fx:id="exclamationbutt" layoutX="290.0" layoutY="1.0" mnemonicParsing="false" onAction="#exclamationClck" prefHeight="16.0" prefWidth="16.0" />
+      <Button fx:id="exclamationbutt" layoutX="290.0" layoutY="1.0" mnemonicParsing="false" onAction="#aboutClick" prefHeight="16.0" prefWidth="16.0" />
    </children>
 </AnchorPane>

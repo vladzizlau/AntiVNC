@@ -1,17 +1,14 @@
 package org.antivnc;
 
-import com.sun.jna.Pointer;
-import com.sun.jna.platform.win32.User32;
-import com.sun.jna.platform.win32.WinDef;
-import com.sun.jna.platform.win32.WinUser;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.RadioButton;
+import javafx.scene.control.CheckBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+
 import java.io.IOException;
 
 
@@ -19,20 +16,60 @@ public class Setting {
 
 
     @FXML
-    RadioButton rbMinimazeAll = new RadioButton();
-    @FXML
-    RadioButton rbMinimazeOne = new RadioButton();
-    @FXML
     Button buttLoadListWindow = new Button();
+    @FXML
+    CheckBox cbRedWindow = new CheckBox();
+    @FXML
+    CheckBox cbSound = new CheckBox();
+    @FXML
+    CheckBox cbMinimizeOne = new CheckBox();
+    @FXML
+    CheckBox cbMinimizeAll = new CheckBox();
 
-   @FXML
-    private void checkRadioButton() {
-        if (rbMinimazeAll.isSelected()) {
-            buttLoadListWindow.setDisable(true);
-            TransferData.getInstance().setSelector(1);
-        } else if (rbMinimazeOne.isSelected()) {
+
+    @FXML
+    private void initialize() {
+        //Load instance checkbox
+        cbRedWindow.setSelected(TransferData.getInstance().isSelRedWindow());
+        cbSound.setSelected(TransferData.getInstance().isSelSound());
+        if (TransferData.getInstance().getMinimizeWin() == 1) {
+            cbMinimizeOne.setSelected(true);
+        } else if (TransferData.getInstance().getMinimizeWin() == 2) {
+            cbMinimizeAll.setSelected(true);
+        }
+        cbMinimizeOne.selectedProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue) {
+                cbMinimizeAll.setSelected(false);
+            }
+        });
+        cbMinimizeAll.selectedProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue) {
+                cbMinimizeOne.setSelected(false);
+            }
+        });
+    }
+
+    @FXML
+    private void selectorRedWindow() {
+        TransferData.getInstance().setSelRedWindow(cbRedWindow.isSelected());
+    }
+
+    @FXML
+    private void selectorSoundWindow() {
+        TransferData.getInstance().setSelSound(cbSound.isSelected());
+    }
+
+
+    @FXML
+    private void checkSelected() {
+        if (cbMinimizeOne.isSelected()) {
             buttLoadListWindow.setDisable(false);
-            TransferData.getInstance().setSelector(2);
+            TransferData.getInstance().setMinimizeWin(1);
+        } else if (cbMinimizeAll.isSelected()) {
+            buttLoadListWindow.setDisable(true);
+            TransferData.getInstance().setMinimizeWin(2);
+        } else if (!cbMinimizeOne.isSelected() && !cbMinimizeAll.isSelected()) {
+            TransferData.getInstance().setMinimizeWin(0);
         }
     }
 
@@ -52,7 +89,7 @@ public class Setting {
 
     @FXML
     public void saveSetting() {
-        Stage stage = (Stage) rbMinimazeAll.getScene().getWindow();
+        Stage stage = (Stage) cbMinimizeAll.getScene().getWindow();
         stage.close();
     }
 
